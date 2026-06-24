@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Currency Converter</title>
+
+<style>
+body{
+    background-color: bisque;
+    margin: 0;
+    padding: 0;
+}
+
+.container{
+    margin: 100px auto;
+    color: blanchedalmond;
+    width: 400px;
+    background-color: black;
+    display: flex;
+    flex-direction: column;
+    border-radius: 20px;
+    padding: 25px;
+    font-family: sans-serif;
+}
+
+.box{
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.left-box,
+.right-box{
+    flex: 1;
+}
+
+select{
+    background-color: rgb(218, 100, 32);
+    display: block;
+    width: 100%;
+    height: 35px;
+    padding: 5px;
+    border-radius: 5px;
+    color: black;
+    margin: 10px 0;
+}
+
+input{
+    width: 100%;
+    height: 35px;
+    padding: 5px;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+h1{
+    text-align: center;
+}
+
+.btn{
+    display: flex;
+    justify-content: center;
+}
+
+button{
+    background-color: rgb(235, 187, 64);
+    width: 50%;
+    height: 35px;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+button:hover{
+    opacity: 0.9;
+}
+
+h2{
+    margin-top: 20px;
+    display: none;
+    text-align: center;
+    color: red;
+}
+
+@media (max-width: 520px){
+    body{
+        background-color: black;
+    }
+
+    .container{
+        width: 90%;
+        margin-top: 50px;
+    }
+
+    .box{
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Currency Converter</h1>
+
+    <div class="box">
+        <div class="left-box">
+            <select class="currency"></select>
+            <input type="number" id="input" placeholder="Enter Amount">
+        </div>
+
+        <div class="right-box">
+            <select class="currency"></select>
+            <input type="number" id="result" readonly>
+        </div>
+    </div>
+
+    <h2 id="h2">Please select different currencies</h2>
+
+    <div class="btn">
+        <button id="btn">Convert</button>
+    </div>
+</div>
+
+<script>
+const select = document.querySelectorAll(".currency");
+const btn = document.getElementById("btn");
+const input = document.getElementById("input");
+const result = document.getElementById("result");
+const h2 = document.getElementById("h2");
+
+// Load currencies
+fetch("https://open.er-api.com/v6/latest/USD")
+    .then(res => res.json())
+    .then(data => {
+        const currencies = Object.keys(data.rates);
+
+        currencies.forEach(currency => {
+            const option1 = document.createElement("option");
+            option1.value = currency;
+            option1.textContent = currency;
+
+            const option2 = document.createElement("option");
+            option2.value = currency;
+            option2.textContent = currency;
+
+            select[0].appendChild(option1);
+            select[1].appendChild(option2);
+        });
+
+        select[0].value = "USD";
+        select[1].value = "INR";
+    })
+    .catch(err => {
+        console.error("Failed to load currencies:", err);
+    });
+
+// Convert button
+btn.addEventListener("click", () => {
+
+    const curr1 = select[0].value;
+    const curr2 = select[1].value;
+    const amount = Number(input.value);
+
+    if (!amount || amount <= 0) {
+        alert("Please enter a valid amount");
+        return;
+    }
+
+    if (curr1 === curr2) {
+        h2.style.display = "block";
+        return;
+    }
+
+    h2.style.display = "none";
+    convert(curr1, curr2, amount);
+});
+
+// Currency conversion
+function convert(from, to, amount) {
+
+    fetch(`https://open.er-api.com/v6/latest/${from}`)
+        .then(res => res.json())
+        .then(data => {
+
+            const rate = data.rates[to];
+
+            if (!rate) {
+                throw new Error("Currency not found");
+            }
+
+            result.value = (amount * rate).toFixed(2);
+        })
+        .catch(err => {
+            console.error(err);
+            alert("Conversion failed");
+        });
+}
+</script>
+
+</body>
+</html>
